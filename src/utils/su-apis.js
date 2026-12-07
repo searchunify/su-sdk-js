@@ -131,7 +131,10 @@ exports.SUPPORT_AGENT_API = {
   OUTCOME_DISTRIBUTION: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/outcome-distribution',
   SANKEY: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sankey',
   SESSIONS: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sessions',
-  SESSION_TRANSCRIPT: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sessions/<sessionId>/transcript'
+  SESSION_TRANSCRIPT: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sessions/<sessionId>/transcript',
+  // Sentiment Analysis tab (analytics 26-nov): same date/agent params as the other routes.
+  SENTIMENT_OVERVIEW: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sentiment/overview',
+  SENTIMENT_TREND: '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sentiment/trend'
 };
 
 /**

@@ -60,6 +60,30 @@ describe('SupportAgentAnalytics#getKpis wire format (regression: array agentIds)
   });
 });
 
+describe('SupportAgentAnalytics sentiment wire format', () => {
+  it('getSentimentOverview should GET /sentiment/overview with the shared params', async () => {
+    const supportAgent = new SupportAgentAnalytics({ instance: 'https://test.searchunify.com', timeout: 5000 }, mockAuth);
+    await supportAgent.getSentimentOverview({ datePreset: 'last30Days', agentIds: ['a1', 'a2'] });
+    assert.ok(capturedConfig, 'request should have been issued');
+    assert.equal(String(capturedConfig.method).toUpperCase(), 'GET');
+    assert.match(capturedConfig.url, /\/su-agent-suite\/api\/v1\/agentic-analytics\/api\/v1\/analytics\/support-agent\/sentiment\/overview\?/);
+    assert.match(capturedConfig.url, /datePreset=last30Days/);
+    assert.match(capturedConfig.url, /agentIds=a1%2Ca2/);
+  });
+
+  it('getSentimentTrend should GET /sentiment/trend and pass granularity through', async () => {
+    const supportAgent = new SupportAgentAnalytics({ instance: 'https://test.searchunify.com', timeout: 5000 }, mockAuth);
+    await supportAgent.getSentimentTrend({ startDate: '2026-11-01', endDate: '2026-11-30', granularity: 'weekly' });
+    assert.match(capturedConfig.url, /\/analytics\/support-agent\/sentiment\/trend\?/);
+    assert.match(capturedConfig.url, /granularity=weekly/);
+  });
+
+  it('getSentimentTrend should reject an unknown datePreset like the other routes', () => {
+    const supportAgent = new SupportAgentAnalytics({ instance: 'https://test.searchunify.com', timeout: 5000 }, mockAuth);
+    assert.throws(() => supportAgent.getSentimentTrend({ datePreset: 'last7days' }));
+  });
+});
+
 describe('CaseQa#getCaseQaDetail wire format (regression: unescaped caseId)', () => {
   it('should URL-encode a caseId containing path/query-breaking characters', async () => {
     const caseQa = new CaseQa({ instance: 'https://test.searchunify.com', timeout: 5000 }, mockAuth);
