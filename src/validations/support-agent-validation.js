@@ -23,6 +23,10 @@ const getOutcomeDistributionValidation = Joi.object().keys({ ...commonParams });
 
 const getSankeyValidation = Joi.object().keys({ ...commonParams });
 
+// /sentiment/overview and /sentiment/trend read the same date/agent params as the other
+// support-agent routes (the trend also honours granularity, like /trends/*).
+const getSentimentValidation = Joi.object().keys({ ...commonParams });
+
 const OUTCOME_VALUES = [
   'deflected', 'non_deflected', 'live_agent', 'case_created', 'negative_feedback', 'unsuccessful'
 ];
@@ -47,6 +51,7 @@ module.exports = {
   getTrendsValidation,
   getOutcomeDistributionValidation,
   getSankeyValidation,
+  getSentimentValidation,
   getSessionsValidation,
   getSessionTranscriptValidation
 };

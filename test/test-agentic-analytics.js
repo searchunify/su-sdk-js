@@ -30,6 +30,14 @@ describe('Agentic Analytics su-apis URLs', () => {
       SUPPORT_AGENT_API.SESSION_TRANSCRIPT,
       '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sessions/<sessionId>/transcript'
     );
+    assert.equal(
+      SUPPORT_AGENT_API.SENTIMENT_OVERVIEW,
+      '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sentiment/overview'
+    );
+    assert.equal(
+      SUPPORT_AGENT_API.SENTIMENT_TREND,
+      '/su-agent-suite/api/v1/agentic-analytics/api/v1/analytics/support-agent/sentiment/trend'
+    );
   });
 
   it('should have AGENT_PARTNER_API urls under the agentic-analytics gateway prefix', () => {
@@ -91,6 +99,21 @@ describe('getSessionTranscriptValidation', () => {
   it('should fail without sessionId', () => {
     assert.throws(() => {
       validate(supportAgentValidation.getSessionTranscriptValidation, {});
+    });
+  });
+});
+
+describe('getSentimentValidation', () => {
+  it('should accept the shared date/agent params', () => {
+    const result = validate(supportAgentValidation.getSentimentValidation, {
+      datePreset: 'last30Days', granularity: 'weekly', agentIds: ['a1', 'a2']
+    });
+    assert.equal(result.error, undefined);
+  });
+
+  it('should reject params the sentiment routes do not read', () => {
+    assert.throws(() => {
+      validate(supportAgentValidation.getSentimentValidation, { page: 1 });
     });
   });
 });

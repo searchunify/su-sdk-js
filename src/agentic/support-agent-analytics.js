@@ -60,6 +60,30 @@ class SupportAgentAnalytics extends Base {
     return this.#get(supportAgent.getSankeyValidation, params, SUPPORT_AGENT_API.SANKEY);
   }
 
+  /**
+   * Sentiment Analysis tab gauge + distribution: 0-100 average score, the band it falls in
+   * (null when nothing was analysed) and the positive/neutral/negative split.
+   */
+  getSentimentOverview(params) {
+    return this.#get(
+      supportAgent.getSentimentValidation,
+      params,
+      SUPPORT_AGENT_API.SENTIMENT_OVERVIEW
+    );
+  }
+
+  /**
+   * Positive/neutral/negative per bucket, bucketed like getTrendsVolumeOutcome so the two line up;
+   * `trailingBucketIncomplete` flags the newest bucket still being scored.
+   */
+  getSentimentTrend(params) {
+    return this.#get(
+      supportAgent.getSentimentValidation,
+      params,
+      SUPPORT_AGENT_API.SENTIMENT_TREND
+    );
+  }
+
   getSessions(params) {
     return this.#get(supportAgent.getSessionsValidation, params, SUPPORT_AGENT_API.SESSIONS);
   }
