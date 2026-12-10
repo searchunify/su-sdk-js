@@ -8,7 +8,9 @@ const getLlmUsageDashboardValidation = Joi.object().keys({
   model: Joi.string().trim().optional(),
   provider: Joi.string().trim().optional(),
   agentName: Joi.string().trim().optional(),
-  metric: Joi.string().trim().optional()
+  metric: Joi.string().trim().optional(),
+  // read by agentic-suite-analytics /agent-analytics/dashboard next to the others
+  source: Joi.string().trim().optional()
 });
 
 module.exports = {

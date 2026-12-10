@@ -33,7 +33,9 @@ const getCaseQaCaseDetailsValidation = Joi.object().keys({
     Joi.string().valid('case_number', 'subject', 'account_name', 'agent_name')
   ).min(1).optional(),
   sortBy: Joi.string().valid('createdDate', 'closedDate', 'caseQualityScore').optional(),
-  sortOrder: Joi.string().valid('asc', 'desc').optional()
+  sortOrder: Joi.string().valid('asc', 'desc').optional(),
+  // optional on the service (caseQaDashboardCaseDetailsBody)
+  userEmail: Joi.string().trim().email().max(255).optional()
 });
 
 const getCaseQaDetailValidation = Joi.object().keys({
@@ -58,7 +60,8 @@ const getMyScoreCardDetailsValidation = Joi.object().keys({
   uid: Joi.string().trim().required(),
   page: Joi.number().integer().min(1).optional(),
   limit: Joi.number().integer().min(1).max(100).optional(),
-  caseId: Joi.string().trim().optional()
+  caseId: Joi.string().trim().optional(),
+  search: Joi.string().trim().optional()
 });
 
 module.exports = {

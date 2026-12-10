@@ -129,6 +129,49 @@ describe('getSessionsValidation', () => {
       validate(supportAgentValidation.getSessionsValidation, { outcome: 'not-a-real-outcome' });
     });
   });
+
+  it('accepts the Chat Logs filters the service reads: sentiment, overallFeedback, identity fields, export', () => {
+    const result = validate(supportAgentValidation.getSessionsValidation, {
+      sentiment: 'neutral', overallFeedback: '4,5', conversationId: 'c-1', email: 'a@b.c', user: 'u-1', export: true, page: 2
+    });
+    assert.ok(result);
+    assert.ok(validate(supportAgentValidation.getSessionsValidation, { sentiment: ['neutral', 'negative'], outcome: 'deflected,live_agent' }));
+    assert.ok(validate(supportAgentValidation.getSessionsValidation, { overallFeedback: [1, '5'] }));
+  });
+
+  it('rejects unknown sentiment values, bad lists and empty strings', () => {
+    assert.throws(() => validate(supportAgentValidation.getSessionsValidation, { sentiment: 'meh' }));
+    assert.throws(() => validate(supportAgentValidation.getSessionsValidation, { sentiment: 'neutral,meh' }));
+    assert.throws(() => validate(supportAgentValidation.getSessionsValidation, { outcome: '' }));
+    assert.throws(() => validate(supportAgentValidation.getSessionsValidation, { search: '' }));
+    assert.throws(() => validate(supportAgentValidation.getSessionsValidation, { sortBy: 'startDate' }));
+    assert.throws(() => validate(supportAgentValidation.getSessionsValidation, { overallFeedback: '6' }));
+  });
+});
+
+describe('2.1.9 schema additions matching agentic-suite-analytics', () => {
+  it('llm usage dashboard accepts source', () => {
+    const { getLlmUsageDashboardValidation } = require('../src/validations/llm-usage-validation');
+    assert.ok(validate(getLlmUsageDashboardValidation, { range: 'last 30 days', source: 'workflow' }));
+  });
+
+  it('case QA case details accept userEmail; my score card details accept search', () => {
+    assert.ok(validate(caseQaValidation.getCaseQaCaseDetailsValidation, { filters: { from: '2026-01-01', to: '2026-01-31' }, userEmail: 'a@b.co' }));
+    assert.ok(validate(caseQaValidation.getMyScoreCardDetailsValidation, { userEmail: 'a@b.co', tenantId: 't', uid: 'u', search: 'case 1' }));
+  });
+
+  it('agent partner feedback accepts source, reaction (boolean), searchTerm, categories and agentNames; spike watchlist accepts ahId', () => {
+    assert.ok(validate(agentPartnerValidation.feedbackResponseFeedbackValidation, {
+      uid: 'u', indexName: 'i', from: '2026-01-01', to: '2026-01-31', source: 'agent-helper', reaction: false, searchTerm: 'login', categories: ['Billing']
+    }));
+    assert.ok(validate(agentPartnerValidation.feedbackResponseFeedbackDetailsValidation, { uid: 'u', agentNames: ['Priya'], reaction: true }));
+    assert.ok(validate(agentPartnerValidation.feedbackExportValidation, { uid: 'u', agentNames: ['Priya'], categories: ['Billing'], delivery: 'download' }));
+    assert.ok(validate(agentPartnerValidation.feedbackFeatureTypesValidation, { from: '2026-01-01', to: '2026-01-31', source: 'ai-agent-partner' }));
+    assert.ok(validate(agentPartnerValidation.feedbackAgentNamesValidation, { caseId: 'c', from: '2026-01-01', to: '2026-01-31' }));
+    assert.ok(validate(agentPartnerValidation.searchClientsValidation, { source: 'agent-helper' }));
+    assert.ok(validate(agentPartnerValidation.tagTrendsSpikeWatchlistValidation, { ahId: 'ah-1', from: '2026-01-01', to: '2026-01-31' }));
+    assert.throws(() => validate(agentPartnerValidation.feedbackResponseFeedbackValidation, { uid: 'u', reaction: 'up' }));
+  });
 });
 
 describe('agent-partner-validation per-endpoint schemas', () => {

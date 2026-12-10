@@ -48,7 +48,10 @@ const paginationSchema = Joi.object({
   pageSize: Joi.number().integer().min(1).when('enabled', { is: true, then: Joi.required() })
 }).optional();
 
-const searchClientsValidation = Joi.object({});
+// `source` picks the surface (ai-agent-partner / agent-helper); the service defaults it.
+const source = Joi.string().trim().optional();
+
+const searchClientsValidation = Joi.object({ source });
 
 const adoptionContentSourcesValidation = Joi.object({ uid });
 
@@ -96,6 +99,7 @@ const overviewAgentWiseReportExportValidation = Joi.object({
 
 const tagTrendsSpikeWatchlistValidation = Joi.object({
   uid,
+  ahId: Joi.string().trim().optional(), // the service takes uid or ahId (tag trends share ah-analytics)
   agents: Joi.array().items(Joi.string().trim()).optional(),
   products: Joi.array().items(Joi.string().trim()).optional(),
   from,
@@ -153,6 +157,15 @@ const adoptionCaseEscalationValidation = Joi.object({ indexName, filter });
 
 const adoptionCaseEscalationExportValidation = Joi.object({ indexName, filter, ...strictExportFields });
 
+// Feedback filters the service reads besides caseId/featureTypes: reaction is the thumb
+// (true = up, false = down), searchTerm free text, categories and agentNames lists.
+const feedbackFilterFields = {
+  source,
+  reaction: Joi.boolean().optional(),
+  searchTerm: Joi.string().trim().optional(),
+  categories: Joi.array().items(Joi.string().trim()).optional()
+};
+
 const feedbackResponseFeedbackValidation = Joi.object({
   uid,
   indexName,
@@ -160,6 +173,7 @@ const feedbackResponseFeedbackValidation = Joi.object({
   to,
   caseId: Joi.string().trim().optional(),
   featureTypes: Joi.array().items(Joi.string().trim()).optional(),
+  ...feedbackFilterFields,
   limit: Joi.number().integer().min(1).optional(),
   offset: Joi.number().integer().min(0).optional(),
   sortingField: Joi.string().trim().optional(),
@@ -172,12 +186,14 @@ const feedbackResponseFeedbackDetailsValidation = Joi.object({
   from,
   to,
   caseId: Joi.string().trim().optional(),
-  featureTypes: Joi.array().items(Joi.string().trim()).optional()
+  featureTypes: Joi.array().items(Joi.string().trim()).optional(),
+  ...feedbackFilterFields,
+  agentNames: Joi.array().items(Joi.string().trim()).optional()
 });
 
-const feedbackFeatureTypesValidation = Joi.object({});
+const feedbackFeatureTypesValidation = Joi.object({ from, to, source });
 
-const feedbackAgentNamesValidation = Joi.object({ caseId: Joi.string().trim().optional() });
+const feedbackAgentNamesValidation = Joi.object({ caseId: Joi.string().trim().optional(), from, to, source });
 
 const feedbackExportValidation = Joi.object({
   uid,
@@ -185,6 +201,8 @@ const feedbackExportValidation = Joi.object({
   to,
   caseId: Joi.string().trim().optional(),
   featureTypes: Joi.array().items(Joi.string().trim()).optional(),
+  ...feedbackFilterFields,
+  agentNames: Joi.array().items(Joi.string().trim()).optional(),
   ...looseExportFields
 });
 
