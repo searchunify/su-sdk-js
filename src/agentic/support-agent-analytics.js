@@ -16,8 +16,11 @@ class SupportAgentAnalytics extends Base {
 
   #get(schema, params, apiPath) {
     const { value } = validate(schema, params || {});
-    if (Array.isArray(value.agentIds)) {
-      value.agentIds = value.agentIds.join(',');
+    // list filters (agentIds, outcome, sentiment, overallFeedback) travel comma-separated
+    for (const key of Object.keys(value)) {
+      if (Array.isArray(value[key])) {
+        value[key] = value[key].join(',');
+      }
     }
     const queryParams = qs.stringify(value);
 
